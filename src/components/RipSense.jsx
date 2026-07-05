@@ -411,12 +411,13 @@ export default function RipSense() {
         ].map(([k, label]) => (
           <button key={k}
             onClick={() => setSortKey(k)}
-            style={{ ...S.chip, ...(sortKey === k ? S.chipOn : {}) }}>
+            style={{ ...S.chip, ...(sortKey === k ? S.chipOn : {}) }}
+            className="chip-hover">
             {label}
           </button>
         ))}
         <div style={{ flex: 1 }} />
-        <button onClick={runAi} style={S.aiBtn} disabled={aiState === "loading"}>
+        <button onClick={runAi} style={S.aiBtn} className="btn-hover" disabled={aiState === "loading"}>
           {aiState === "loading" ? "Reading the packs…" : "AI verdict — compare all"}
         </button>
       </div>
@@ -451,7 +452,12 @@ export default function RipSense() {
         {rows.map((r) => {
           const isBest = best && r.pack.slug === best.pack.slug;
           return (
-            <div key={r.pack.slug} style={{ ...S.tRow, ...(isBest ? S.tRowBest : {}) }}>
+            <div
+              key={r.pack.slug}
+              style={{ ...S.tRow, ...(isBest ? S.tRowBest : {}) }}
+              className="t-row-hover"
+              onClick={() => setSelected(selected === r.pack.slug ? null : r.pack.slug)}
+            >
               <div style={{ ...S.tCell, flex: "2 1 180px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontWeight: 700, color: "#f2f5fb", fontSize: 16 }}>{r.pack.name}</span>
@@ -491,7 +497,11 @@ export default function RipSense() {
 
               <div style={{ ...S.tCell, flex: "0 0 90px", textAlign: "right" }}>
                 <button
-                  onClick={() => setSelected(selected === r.pack.slug ? null : r.pack.slug)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelected(selected === r.pack.slug ? null : r.pack.slug);
+                  }}
+                  className="btn-hover"
                   style={S.detailBtn}>
                   {selected === r.pack.slug ? "Hide" : "Details"}
                 </button>
@@ -619,49 +629,86 @@ const S = {
   },
   header: { marginBottom: 24 },
   riskBanner: {
-    background: "rgba(122,162,255,.06)", border: "1px solid rgba(122,162,255,.22)",
-    color: "#aeb9d4", padding: "12px 16px", borderRadius: 12, fontSize: 12.5,
-    lineHeight: 1.55, marginBottom: 20,
+    background: "rgba(122,162,255,.05)", border: "1px solid rgba(122,162,255,.18)",
+    color: "#aeb9d4", padding: "14px 18px", borderRadius: 14, fontSize: 13,
+    lineHeight: 1.6, marginBottom: 22,
+    backdropFilter: "blur(8px)",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
   },
-  wordmark: { fontSize: 34, fontWeight: 900, letterSpacing: "-.02em", color: "#f2f5fb", fontFamily: "'Space Grotesk', 'Inter', sans-serif" },
-  tagline: { fontSize: 15, color: "#7aa2ff", fontStyle: "italic" },
-  sub: { marginTop: 10, fontSize: 15, color: "#9aa4b8", maxWidth: 620, lineHeight: 1.55 },
+  wordmark: { 
+    fontSize: 36, 
+    fontWeight: 900, 
+    letterSpacing: "-.03em", 
+    background: "linear-gradient(135deg, #f2f5fb 30%, #7aa2ff 100%)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    fontFamily: "'Space Grotesk', 'Inter', sans-serif" 
+  },
+  tagline: { fontSize: 15, color: "#7aa2ff", fontStyle: "italic", fontWeight: 500 },
+  sub: { marginTop: 10, fontSize: 15, color: "#9aa4b8", maxWidth: 620, lineHeight: 1.6 },
   verdictStrip: {
-    background: "linear-gradient(180deg,#111725,#0e1420)", border: "1px solid #1f2738",
+    background: "linear-gradient(135deg, rgba(20, 27, 45, 0.4) 0%, rgba(10, 15, 28, 0.6) 100%)",
+    border: "1px solid rgba(122, 162, 255, 0.15)",
     borderRadius: 16, padding: "18px 22px", marginBottom: 20, display: "grid", gap: 8,
+    backdropFilter: "blur(16px)",
+    boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.25)",
   },
   controls: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 18 },
   chip: {
-    background: "#141926", border: "1px solid #232c3f", color: "#9aa4b8",
-    padding: "7px 13px", borderRadius: 20, fontSize: 13, cursor: "pointer", fontWeight: 600,
+    background: "#0f1524", border: "1px solid #1c273d", color: "#9aa4b8",
+    padding: "7px 14px", borderRadius: 20, fontSize: 13, cursor: "pointer", fontWeight: 600,
   },
-  chipOn: { background: "#1b2942", borderColor: "#3a5a80", color: "#dfe6f3" },
+  chipOn: { background: "#1b2942", borderColor: "#4c73a5", color: "#dfe6f3" },
   aiBtn: {
     background: "linear-gradient(180deg,#7aa2ff,#5b83f0)", color: "#0b0f18", border: "none",
-    padding: "9px 16px", borderRadius: 22, fontSize: 13.5, fontWeight: 800, cursor: "pointer",
-    boxShadow: "0 4px 14px rgba(122,162,255,.25)",
+    padding: "9px 18px", borderRadius: 22, fontSize: 13.5, fontWeight: 800, cursor: "pointer",
+    boxShadow: "0 4px 14px rgba(122,162,255,.2)",
   },
-  aiCard: { background: "#0f1626", border: "1px solid #223054", borderRadius: 16, padding: "18px 20px", marginBottom: 20 },
+  aiCard: { 
+    background: "linear-gradient(135deg, rgba(26, 38, 66, 0.2) 0%, rgba(15, 22, 38, 0.4) 100%)", 
+    border: "1px solid rgba(122, 162, 255, 0.22)", 
+    borderRadius: 16, padding: "18px 20px", marginBottom: 20,
+    boxShadow: "0 8px 32px 0 rgba(122, 162, 255, 0.04)",
+    backdropFilter: "blur(12px)",
+  },
   aiHead: { display: "flex", alignItems: "center", gap: 10, marginBottom: 10 },
   aiBody: { fontSize: 15, lineHeight: 1.62, color: "#dbe1ee", margin: 0, whiteSpace: "pre-wrap" },
   aiFoot: { fontSize: 12, color: "#6f7890", marginTop: 10, marginBottom: 0 },
-  tableWrap: { border: "1px solid #1c2434", borderRadius: 16, overflow: "hidden", marginBottom: 20 },
-  tHead: { display: "flex", gap: 10, padding: "12px 16px", background: "#0f1521", borderBottom: "1px solid #1c2434", fontSize: 12, color: "#6f7890", textTransform: "uppercase", letterSpacing: ".06em" },
-  tRow: { display: "flex", gap: 10, padding: "16px", borderBottom: "1px solid #151b28", alignItems: "center", flexWrap: "wrap" },
-  tRowBest: { background: "rgba(61,220,151,.04)" },
+  tableWrap: { 
+    background: "rgba(10, 14, 24, 0.3)",
+    border: "1px solid rgba(255, 255, 255, 0.05)", 
+    borderRadius: 16, overflow: "hidden", marginBottom: 25,
+    boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2)",
+    backdropFilter: "blur(12px)",
+  },
+  tHead: { display: "flex", gap: 10, padding: "14px 16px", background: "rgba(15, 21, 33, 0.6)", borderBottom: "1px solid rgba(255, 255, 255, 0.05)", fontSize: 12, color: "#6f7890", textTransform: "uppercase", letterSpacing: ".06em" },
+  tRow: { display: "flex", gap: 10, padding: "16px", borderBottom: "1px solid rgba(255, 255, 255, 0.03)", alignItems: "center", flexWrap: "wrap", background: "transparent" },
+  tRowBest: { background: "rgba(122, 162, 255, 0.02)" },
   tCell: { flex: "1 1 90px", minWidth: 0 },
   bestTag: { fontSize: 10, textTransform: "uppercase", letterSpacing: ".05em", color: "#0b0f18", background: toneColor.neutral, padding: "2px 7px", borderRadius: 20, fontWeight: 800 },
-  detailBtn: { background: "transparent", border: "1px solid #2a3448", color: "#9aa4b8", padding: "6px 12px", borderRadius: 18, fontSize: 12.5, cursor: "pointer", fontWeight: 600 },
-  drawer: { background: "#0f1521", border: "1px solid #1c2434", borderRadius: 16, padding: "20px 22px", marginBottom: 20 },
+  detailBtn: { background: "transparent", border: "1px solid rgba(122,162,255,0.25)", color: "#7aa2ff", padding: "6px 12px", borderRadius: 18, fontSize: 12.5, cursor: "pointer", fontWeight: 600 },
+  drawer: { 
+    background: "linear-gradient(135deg, rgba(15, 21, 33, 0.75) 0%, rgba(10, 14, 24, 0.9) 100%)", 
+    border: "1px solid rgba(122, 162, 255, 0.1)", 
+    borderRadius: 16, padding: "20px 22px", marginBottom: 25,
+    backdropFilter: "blur(20px)",
+    boxShadow: "0 16px 40px rgba(0, 0, 0, 0.3)",
+  },
   drawerLabel: { fontSize: 12, color: "#6f7890", textTransform: "uppercase", letterSpacing: ".07em" },
   drawerNote: { fontSize: 12.5, color: "#6f7890", lineHeight: 1.55, marginTop: 8, marginBottom: 0 },
   statGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 12, margin: "16px 0" },
-  stat: { background: "#0b111c", border: "1px solid #1a2231", borderRadius: 12, padding: "12px 14px" },
-  tierPill: { background: "#0b111c", border: "1px solid #23304a", borderRadius: 20, padding: "5px 12px", fontSize: 13 },
-  chartWrap: { background: "#0f1521", border: "1px solid #1c2434", borderRadius: 16, padding: "18px 20px", marginBottom: 20 },
-  methodWrap: { marginBottom: 20 },
+  stat: { background: "rgba(11, 17, 28, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: 12, padding: "12px 14px" },
+  tierPill: { background: "rgba(11, 17, 28, 0.5)", border: "1px solid rgba(122, 162, 255, 0.1)", borderRadius: 20, padding: "5px 12px", fontSize: 13 },
+  chartWrap: { 
+    background: "linear-gradient(135deg, rgba(15, 21, 33, 0.5) 0%, rgba(10, 14, 24, 0.7) 100%)", 
+    border: "1px solid rgba(255, 255, 255, 0.05)", 
+    borderRadius: 16, padding: "18px 20px", marginBottom: 25,
+    backdropFilter: "blur(16px)",
+    boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2)",
+  },
+  methodWrap: { marginBottom: 25 },
   methodGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12, marginTop: 12 },
-  method: { background: "#0f1521", border: "1px solid #1a2231", borderRadius: 12, padding: "14px 16px" },
+  method: { background: "rgba(15, 21, 33, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: 12, padding: "14px 16px" },
   footer: { borderTop: "1px solid #1c2434", paddingTop: 20, marginTop: 8 },
   safetyDot: { fontSize: 12, color: "#8ff0c4", background: "rgba(61,220,151,.07)", border: "1px solid rgba(61,220,151,.2)", padding: "4px 10px", borderRadius: 20 },
   safetyRow: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 },
